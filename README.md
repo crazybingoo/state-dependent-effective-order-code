@@ -1,8 +1,10 @@
 # Effective order and dynamical reduction in hypergraphs under different state distributions
 
-Mathematical methods, runnable synthetic examples, and reviewed experimental result tables accompanying the manuscript of the same title.
+Mathematical methods, source data for the main figures, plotting code, and selected empirical results accompanying the manuscript.
 
 For a fixed coupling, the state distribution changes the approximation error assigned to each interaction order. The code implements Fourier projection for a Poisson family, projection under independent product distributions, residual propagation, and bounds based on contraction. The examples use analytical functions and a small topology constructed directly in code.
+
+See the [figure-by-figure guide](docs/figures.md) for input files, plotting commands, contact-data attribution and the scope of reproduction.
 
 ## Contents
 
@@ -13,6 +15,11 @@ For a fixed coupling, the state distribution changes the approximation error ass
 | [methods/dynamics.py](methods/dynamics.py) | Residual propagation, local response matching, contraction rates, and trajectory bounds |
 | [methods/estimation.py](methods/estimation.py) | Weighted finite-dictionary projection and bounded-loss intervals |
 | [methods/demo.py](methods/demo.py) | Small deterministic examples generated entirely in memory |
+| [r_figures/](r_figures/) | R scripts for the five quantitative figures |
+| [data/](data/) | Analytical curves, simulation results and public contact hypergraph |
+| [figures/](figures/) | Manuscript schematic and vector artwork for Figs. 2–5 |
+| [methods/observation_solver.py](methods/observation_solver.py) | Ridge estimation with instantaneous feature scaling |
+| [methods/poisson_bridge_kernel.py](methods/poisson_bridge_kernel.py) | Independent bridge-kernel implementation |
 | [tests/](tests/) | Numerical consistency checks and release-policy tests |
 | [docs/methods.md](docs/methods.md) | Mathematical conventions and function assumptions |
 | [docs/manuscript.md](docs/manuscript.md) | Connection between manuscript topics and code |
@@ -26,6 +33,7 @@ Python 3.10 or later:
 ```bash
 python -m pip install -r requirements.txt
 python -m methods.demo
+python tools/verify_fig5.py
 python -m unittest discover -s tests -v
 python tools/check_release.py --history
 ```
@@ -38,7 +46,7 @@ This repository contains source code, documentation, and reviewed experimental s
 
 SEEG recordings, signal segments, clinical records, identifying information, identity lookup tables, electrode locations, and fitted clinical model parameters are not distributed. P/S labels are pseudonyms, not a guarantee of anonymity by themselves; the released fields are limited to experimental outcomes.
 
-The manuscript contains the scientific results and Methods. The repository does not depend on a separate information document. Code examples use synthetic inputs; only the explicitly reviewed result tables belong in version control.
+The manuscript contains the scientific results and Methods. The repository does not depend on a separate information document. The contact hypergraph is accompanied by its [source and reuse terms](docs/figures.md#contact-data). The empirical plots use the existing statistical tables in this repository.
 
 ## Validation
 

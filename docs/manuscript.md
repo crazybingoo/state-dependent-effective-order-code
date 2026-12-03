@@ -19,3 +19,5 @@ The accompanying manuscript is **Effective order and dynamical reduction in hype
 ## Examples and tests
 
 `methods/demo.py` creates all inputs in memory. `tests/test_principles.py` checks the mathematical implementations using analytical examples and quadrature. Selected empirical statistics are distributed separately under `results/`; their coverage is documented in [the result guide](results.md). No clinical input or clinical pipeline cache is included. The repository documents reusable components and reported outcomes rather than claiming end-to-end reproduction of the clinical study.
+
+The [main figure guide](figures.md) maps manuscript figures to source tables and plotting code. The [observation solver](../methods/observation_solver.py) accepts numerical design arrays and carries no saved observations or weights.

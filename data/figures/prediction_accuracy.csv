@@ -1,0 +1,7 @@
+method,outcome,count,total,percent
+Coupling risk,Correct,198,264,75.0
+Coupling risk,False pass,66,264,25.0
+Coupling risk,False fail,0,264,0.0
+Feedback propagation,Correct,263,264,99.62121212121212
+Feedback propagation,False pass,1,264,0.3787878787878788
+Feedback propagation,False fail,0,264,0.0

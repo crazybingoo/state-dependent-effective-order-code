@@ -2,3 +2,8 @@
 *.py text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+*.R text eol=lf
+*.csv text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+*.png binary

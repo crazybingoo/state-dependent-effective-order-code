@@ -7,6 +7,37 @@ from methods.estimation import *
 
 
 class Principles(unittest.TestCase):
+    def test_bridge_kernel_and_closed_form_risk(self):
+        from methods.poisson_bridge_kernel import kernel, risks
+        positions = [-2, 0, 2]
+        expected = [[bridge_residual(s, t, [-1, 3], .7) for t in positions] for s in positions]
+        np.testing.assert_allclose(kernel(positions, [-1, 3], .7), expected, atol=1e-14)
+        K = np.array([[1, 0, 0], [1, 1, 1]])
+        result = risks(np.array([0., 1.2, .7, 0., 0.]), K, [1, 1, -1], .5, 0)
+        np.testing.assert_allclose(result[1:], [.245 * .75, .245 * .75 / 1.25, 0])
+
+    def test_observation_components_with_synthetic_inputs(self):
+        from methods import observation_solver as solver
+        from methods import phase_observations as phase
+        rng = np.random.default_rng(17)
+        k, orders = phase.frequencies(4, 0)
+        x = rng.normal(size=(32, 4))
+        ix = np.arange(16)
+        expected = (phase.design(x[ix], k) + phase.design(x[ix + 1], k)) / 2
+        np.testing.assert_allclose(phase.integral_design(x, ix, k, 1), expected)
+        self.assertEqual(len(orders), expected.shape[1])
+        for n, d, branch in [(12, 3, 'primal'), (5, 8, 'dual')]:
+            a = rng.normal(size=(n, d))
+            p = rng.normal(size=(n, d))
+            y = rng.normal(size=n)
+            w = np.full(n, 1 / n)
+            b, intercept, _, fitted_branch = solver.solve(a, p, y, w, [.1])
+            self.assertEqual(fitted_branch, branch)
+            np.testing.assert_allclose(intercept, -b @ p.mean(axis=0), atol=1e-12)
+        result = phase.task_classification([2, 1, 1.8, 1.5, 1.05, 1, 1], [.2, .04, .01, 0], 2, True)
+        self.assertEqual(result['label'], 'task_supports_selected')
+        self.assertTrue(result['selected_compression_pass'])
+
     def test_exact_risks(self):
         c=sine_coefficients([(1.2,(1,0,0),0),(.7,(1,1,1),-.2)])
         for rho in (0,.2,.85,.95,.995):

@@ -1,0 +1,5 @@
+method,correct,total,percent
+poisson_ard,720,720,100.0
+base_test,718,720,99.72222222222223
+closure_test,677,720,94.02777777777777
+support_energy,570,720,79.16666666666667

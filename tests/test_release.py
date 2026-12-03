@@ -12,6 +12,10 @@ class ReleasePolicy(unittest.TestCase):
     def test_plain_synthetic_example_allowed(self):
         self.assertEqual(guard.validate_blob('methods/demo.py', b'x = [0.1, 0.2, 0.3]\n'), [])
 
+    def test_reviewed_assets_reject_substitution(self):
+        for path in ('figures/Fig_1.png', 'data/figures/network_traces.csv'):
+            self.assertIn('changed reviewed asset', guard.validate_blob(path, b'substituted'))
+
     def test_matrix_product_not_a_mail_address(self):
         content = b'x = B.T' + b'@' + b'np.linalg.solve(A, B)\n'
         self.assertEqual(guard.validate_blob('methods/demo.py', content), [])

@@ -1,0 +1,5 @@
+matching,outcome,count,total,percent
+Point matching,Different outcomes,34,75,45.333333333333336
+Point matching,Same outcome,41,75,54.666666666666664
+Interval matching,Different outcomes,11,18,61.111111111111114
+Interval matching,Same outcome,7,18,38.888888888888886

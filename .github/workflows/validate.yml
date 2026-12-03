@@ -19,3 +19,4 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python -m methods.demo
+      - run: python tools/verify_fig5.py

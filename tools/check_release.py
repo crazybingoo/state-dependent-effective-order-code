@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import csv
 import io
+import hashlib
 import math
 import re
 import subprocess
@@ -10,7 +11,45 @@ import sys
 import tokenize
 
 ROOT = Path(__file__).resolve().parents[1]
-ALLOWED = frozenset({
+REVIEWED_ASSETS = {
+    'data/figures/analytical_risks.csv': 'a810e32ea833a3eb0e567d33ac91b0078344195a97322844a22aa2ed5f5eda7a',
+    'data/figures/benchmark_groups.csv': '99afe9c2bce68c69567bb2948d963bee575dcd0959ef6b59bdcdaa921658f647',
+    'data/figures/benchmark_overall.csv': 'e2335c2903be48ae9afa93d165adcfb20eb7518b5a2541230b715f99d9e5e2c2',
+    'data/figures/certificate_budget_ratios.csv': '917578baef1b64bf20c8a2b49e694154bb91fbb1c9454a682c4d09208526cb52',
+    'data/figures/hyperedge_counts.csv': 'eae5b88d74586da43ca91a2efa2d7a09fc8da05bf5a9dfea39e643c04edb5955',
+    'data/figures/larger.csv': '050f824f33c3e5604a0e2cbd01d61bb0c27e9f310872110053dc001a286c5a75',
+    'data/figures/matched_outcomes.csv': '0aa990f04ab6d86decda7c63a3806e6f9f618654aaad4d21be4f40557f5d42aa',
+    'data/figures/network_metrics.csv': 'ce250bebb85bac42d31caa3bda09d3041a83fe5db0fc60c1521cfcb7a969d122',
+    'data/figures/network_monte_carlo.csv': '8d056a2763ab12dae900feb3cad4915c1a2bd3be170f312bfa5222cf7c3cc1fc',
+    'data/figures/network_orders.csv': 'a4eeda076fe365f54e335bfa116dc7f612675542453d29160a2a98d6acbeb539',
+    'data/figures/network_risks.csv': 'c0fb86561387bfe6608d70d07b88705578f12151ef048f740382230ad068af06',
+    'data/figures/network_traces.csv': 'fbb31f40ae2b3d7afb00e0deb323fefee0f3980371226107827b13162e76ef52',
+    'data/figures/order_intervals.csv': '0956cb9b7b44d69c4e13253282f03c75899809c117cb8a6425dc1d5d041aa500',
+    'data/figures/prediction_accuracy.csv': 'a62441b71167bbd4e040959876c19d7304b5fff313772dc24e8cbd0179eb0c70',
+    'data/figures/recovery_by_condition.csv': 'f53465e9b89cd2d4097e2c90d3d485c8ec152069965e33daf56092e9b56d676b',
+    'data/figures/response_obstruction.csv': '2b403b2bd2c5ee57388b376f7e7d7d3690d68ec9aa268570e2ca706c25efde65',
+    'data/figures/stability_counterexample.csv': 'f3acb0868f6647204ecf1b89659b776544783c2c1adc41dba2407251bdac55e9',
+    'data/sociopatterns/hyperedges-contact-high-school.txt': '487d6f265f69706fd926cfbcfaea9eebafab8abc35e4fac574a72544118563b6',
+    'figures/Fig_1.png': 'd3d5a4f32aeb0ca8fef3986f9bfd663edce490395bd118662045af40f289f8a7',
+    'figures/Fig_2.svg': '7a754f90ab0b2efa22c61542918a5741b8c59fe96d3e9f40a0cec73bf09a011c',
+    'figures/Fig_3.svg': 'fab467d61186ae4c5a16807b6b4b52b69015de9e5a41181907b37360a6a1babc',
+    'figures/Fig_4.svg': 'a79ecfc79c03e087ad0574e9709ce583122b9c1ff24e682719335da699e58238',
+    'figures/Fig_5.svg': '41d36771f1fd06f0740efcf95710a6c0bf165b51cc9aa4fbf1bdfa7cc00a0c18',
+}
+ALLOWED = frozenset(REVIEWED_ASSETS) | frozenset({
+    'docs/figures.md',
+    'methods/observation_solver.py',
+    'methods/phase_observations.py',
+    'methods/poisson_bridge_kernel.py',
+    'r_figures/Fig_2/make_fig_2.R',
+    'r_figures/Fig_3/make_fig_3.R',
+    'r_figures/Fig_4/make_fig_4.R',
+    'r_figures/Fig_5/make_fig_5.R',
+    'r_figures/Fig_6/make_fig_6.R',
+    'r_figures/common.R',
+    'r_figures/response_curves.R',
+    'tools/verify_fig5.py',
+
     '.gitattributes', '.gitignore', '.github/workflows/validate.yml',
     'README.md', 'PRIVACY.md', 'requirements.txt',
     'docs/methods.md', 'docs/manuscript.md',
@@ -87,7 +126,12 @@ def validate_blob(path, data, mode='100644'):
         issues.append('path outside reviewed allowlist')
     if mode not in ('100644', '100755'):
         issues.append('non-regular file')
-    if len(data) > 100_000:
+    pinned = path in REVIEWED_ASSETS
+    if pinned and hashlib.sha256(data).hexdigest() != REVIEWED_ASSETS[path]:
+        return issues + ['changed reviewed asset']
+    if pinned and path == 'figures/Fig_1.png':
+        return issues
+    if not pinned and len(data) > 100_000:
         issues.append('oversized text asset')
     if b'\0' in data or data.startswith((b'PK\x03\x04', b'\x1f\x8b', b'%PDF', b'\x89PNG')):
         issues.append('binary or archive payload')
