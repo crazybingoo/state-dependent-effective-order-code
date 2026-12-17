@@ -37,6 +37,9 @@ REVIEWED_ASSETS = {
     'figures/Fig_5.svg': '41d36771f1fd06f0740efcf95710a6c0bf165b51cc9aa4fbf1bdfa7cc00a0c18',
 }
 ALLOWED = frozenset(REVIEWED_ASSETS) | frozenset({
+    'LICENSE', 'docs/workflows.md', 'tests/test_workflows.py',
+    'methods/record_analysis.py', 'methods/rollouts.py',
+    'methods/benchmark.py', 'methods/contact_sampling.py',
     'docs/figures.md',
     'methods/observation_solver.py',
     'methods/phase_observations.py',
